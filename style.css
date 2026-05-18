@@ -28,44 +28,132 @@ body {
   flex-direction: column;
 }
 
-/* ─── Header ──────────────────────────────────────────────────────── */
+/* ─── Header (Modern Banner) ─────────────────────────────────────── */
 header {
-  background: linear-gradient(135deg, #1a0000 0%, #0d0d0d 60%, #00001a 100%);
-  border-bottom: 2px solid var(--marvel);
-  padding: 28px 24px;
+  background: #060606;
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, #c0392b 0%, #7f0000 35%, #444 50%, #007a75 65%, #2ec4b6 100%) 1;
+  padding: 44px 24px 36px;
   text-align: center;
   position: relative;
   overflow: hidden;
 }
+
+/* Marvel glow — left */
 header::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top: -30%;
+  left: -15%;
+  width: 55%;
+  height: 160%;
+  background: radial-gradient(ellipse at center, rgba(200,20,30,.3) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+/* Capcom glow — right */
+header::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  right: -15%;
+  width: 55%;
+  height: 160%;
+  background: radial-gradient(ellipse at center, rgba(0,180,160,.22) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.header-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* scan-line texture (inset on header-inner so it's above the glows) */
+.header-inner::before {
+  content: "";
+  position: absolute;
+  inset: -999px;
   background: repeating-linear-gradient(
-    45deg, transparent, transparent 40px,
-    rgba(255,255,255,.015) 40px, rgba(255,255,255,.015) 80px
+    0deg,
+    transparent, transparent 3px,
+    rgba(255,255,255,.018) 3px, rgba(255,255,255,.018) 4px
   );
   pointer-events: none;
 }
-header h1 {
-  font-size: clamp(2rem, 5vw, 3.2rem);
+
+.banner-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 28px);
+  flex-wrap: nowrap;
+}
+
+.logo-marvel {
+  font-size: clamp(1.7rem, 5vw, 3.8rem);
   font-weight: 900;
-  letter-spacing: .05em;
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: #fff;
-  text-shadow: 0 0 30px rgba(230,57,70,.6);
+  line-height: 1;
+  text-shadow:
+    0 0 18px rgba(230,57,70,1),
+    0 0 50px rgba(230,57,70,.6),
+    0 0 100px rgba(230,57,70,.25);
 }
-header h1 .vs {
-  color: var(--gold);
-  margin: 0 .3em;
-  text-shadow: 0 0 20px rgba(244,162,97,.7);
+
+.logo-vs-badge {
+  width: clamp(56px, 7vw, 78px);
+  height: clamp(56px, 7vw, 78px);
+  background: linear-gradient(145deg, #ffb703, #e87c1e);
+  border-radius: 10px;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  animation: vsPulse 2.4s ease-in-out infinite;
 }
-.subtitle {
-  color: var(--muted);
-  font-size: .9rem;
-  letter-spacing: .15em;
+
+.vs-inner {
+  transform: rotate(-45deg);
+  font-size: clamp(1.1rem, 2vw, 1.8rem);
+  font-weight: 900;
+  letter-spacing: .04em;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,.55);
+}
+
+@keyframes vsPulse {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(255,183,3,.45);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 36px rgba(255,183,3,.75), 0 0 70px rgba(255,183,3,.3);
+    filter: brightness(1.18);
+  }
+}
+
+.logo-capcom {
+  font-size: clamp(1.7rem, 5vw, 3.8rem);
+  font-weight: 900;
+  letter-spacing: .14em;
   text-transform: uppercase;
-  margin-top: 4px;
+  color: #fff;
+  line-height: 1;
+  text-shadow:
+    0 0 18px rgba(46,196,182,1),
+    0 0 50px rgba(46,196,182,.6),
+    0 0 100px rgba(46,196,182,.25);
+}
+
+.subtitle {
+  color: #555;
+  font-size: .78rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  margin-top: 14px;
 }
 
 /* ─── Main ────────────────────────────────────────────────────────── */
@@ -143,6 +231,22 @@ option   { color: var(--text); background: var(--surface); }
   background: var(--surface2);
   display: block;
   image-rendering: pixelated;
+}
+
+.char-portrait-fallback {
+  position: absolute;
+  inset: 0;
+  width: 120px;
+  height: 120px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--char-color), rgba(0,0,0,.6));
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 900;
+  color: rgba(255,255,255,.25);
+  font-family: system-ui;
 }
 .char-badge {
   position: absolute;

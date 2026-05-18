@@ -111,8 +111,16 @@ function onCharChange() {
   const char = CHARACTERS.find(c => c.id === id);
   if (!char) return;
 
-  charImg.src      = char.image;
-  charImg.alt      = char.name;
+  const fallback = document.getElementById("char-img-fallback");
+  fallback.textContent = char.name.charAt(0).toUpperCase();
+  fallback.style.display = "none";
+  charImg.style.display = "block";
+  charImg.onerror = () => {
+    charImg.style.display = "none";
+    fallback.style.display = "flex";
+  };
+  charImg.src = char.image;
+  charImg.alt = char.name;
   charName.textContent   = char.name;
   charOrigin.textContent = char.origin;
   charOrigin.className   = `origin-tag origin-${char.origin.toLowerCase()}`;
