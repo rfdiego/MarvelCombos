@@ -1,35 +1,101 @@
-// ─── App principal ────────────────────────────────────────────────────────────
+// ─── Marvel vs Capcom: Clash of Super Heroes — App ────────────────────────────
 
-const select    = document.getElementById("char-select");
-const panel     = document.getElementById("char-panel");
-const charImg   = document.getElementById("char-img");
-const charName  = document.getElementById("char-name");
-const charOrigin= document.getElementById("char-origin");
-const charDesc  = document.getElementById("char-desc");
-const charBadge = document.getElementById("char-badge");
-const movesPanel= document.getElementById("moves-panel");
+const panel        = document.getElementById("char-panel");
+const charImg      = document.getElementById("char-img");
+const charName     = document.getElementById("char-name");
+const charOrigin   = document.getElementById("char-origin");
+const charDesc     = document.getElementById("char-desc");
+const charBadge    = document.getElementById("char-badge");
+const movesPanel   = document.getElementById("moves-panel");
+const portraitBg   = document.getElementById("portrait-bg");
+const portraitInit = document.getElementById("portrait-initial");
 
 let activeTab = "normal";
+let activeId  = null;
 
-// Preenche o <select>
-function buildSelect() {
-  const marvel  = document.createElement("optgroup");
-  marvel.label  = "Marvel";
-  const capcom  = document.createElement("optgroup");
-  capcom.label  = "Capcom";
+const SHORT_NAMES = {
+  "Captain America": "Cap. America",
+  "War Machine":     "War Machine",
+  "Strider Hiryu":   "Strider",
+  "Captain Commando":"C.Commando",
+  "Jin Saotome":     "Jin Saotome",
+};
+
+// ── Monta grade de personagens ─────────────────────────────────
+function buildGrid() {
+  const mGrid = document.getElementById("grid-marvel");
+  const cGrid = document.getElementById("grid-capcom");
 
   CHARACTERS.forEach(c => {
-    const opt   = document.createElement("option");
-    opt.value   = c.id;
-    opt.textContent = c.name;
-    (c.origin === "Marvel" ? marvel : capcom).appendChild(opt);
-  });
+    const card = document.createElement("div");
+    card.className = "char-card";
+    card.dataset.id = c.id;
+    card.style.setProperty("--card-color", c.color);
 
-  select.appendChild(marvel);
-  select.appendChild(capcom);
+    const ini = document.createElement("span");
+    ini.className = "card-initial";
+    ini.textContent = c.name.charAt(0);
+
+    const lbl = document.createElement("span");
+    lbl.className = "card-name";
+    lbl.textContent = SHORT_NAMES[c.name] || c.name;
+
+    card.append(ini, lbl);
+    card.addEventListener("click", () => selectChar(c.id));
+    (c.origin === "Marvel" ? mGrid : cGrid).appendChild(card);
+  });
 }
 
-// Renderiza as abas de golpes
+// ── Seleciona personagem ───────────────────────────────────────
+function selectChar(id) {
+  if (activeId) {
+    document.querySelector(`.char-card[data-id="${activeId}"]`)?.classList.remove("active");
+  }
+  document.querySelector(`.char-card[data-id="${id}"]`)?.classList.add("active");
+  activeId = id;
+
+  const char = CHARACTERS.find(c => c.id === id);
+  if (!char) return;
+
+  // Portrait CSS (sempre visível)
+  portraitBg.style.background =
+    `linear-gradient(150deg, ${char.color} 0%, #020202 100%)`;
+  portraitInit.textContent = char.name.charAt(0).toUpperCase();
+
+  // Imagem externa (opcional — aparece por cima se carregar)
+  charImg.style.display = "none";
+  charImg.onload  = () => { charImg.style.display = "block"; };
+  charImg.onerror = () => { charImg.style.display = "none"; };
+  charImg.src = char.image;
+  charImg.alt = char.name;
+
+  // Texto
+  charName.textContent   = char.name;
+  charOrigin.textContent = char.origin;
+  charOrigin.className   = `origin-tag origin-${char.origin.toLowerCase()}`;
+  charDesc.textContent   = char.description;
+  charBadge.textContent  = char.origin;
+  charBadge.className    = `char-badge badge-${char.origin.toLowerCase()}`;
+
+  // Cor do personagem em todo o painel
+  panel.style.setProperty("--char-color", char.color);
+
+  // Reseta aba
+  activeTab = "normal";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelector('[data-tab="normal"]').classList.add("active");
+
+  renderMoves(char);
+
+  panel.classList.remove("hidden");
+  panel.classList.remove("slide-in");
+  void panel.offsetWidth;
+  panel.classList.add("slide-in");
+
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// ── Renderiza golpes / combos ──────────────────────────────────
 function renderMoves(char) {
   const moves = char.moves[activeTab];
   movesPanel.innerHTML = "";
@@ -48,11 +114,12 @@ function renderMoves(char) {
       </thead>`;
     const tbody = document.createElement("tbody");
     moves.forEach(m => {
-      const tr = document.createElement("tr");
+      const tr  = document.createElement("tr");
+      const dmg = m.damage === "—" ? "s" : m.damage.toLowerCase();
       tr.innerHTML = `
         <td class="move-name">${m.name}</td>
-        <td class="move-input">${formatInput(m.input)}</td>
-        <td class="move-dmg dmg-${m.damage.toLowerCase()}">${m.damage}</td>
+        <td class="move-input">${fmt(m.input)}</td>
+        <td><span class="move-dmg dmg-${dmg}">${m.damage}</span></td>
         <td class="move-notes">${m.notes}</td>`;
       tbody.appendChild(tr);
     });
@@ -61,16 +128,12 @@ function renderMoves(char) {
     return;
   }
 
-  // Combo e Air Combo
   moves.forEach((m, i) => {
-    const card = document.createElement("div");
+    const card  = document.createElement("div");
     card.className = "combo-card";
-    card.style.setProperty("--accent", char.color);
-
     const steps = m.sequence.map((s, idx) =>
-      `<span class="step">${formatInput(s)}</span>${idx < m.sequence.length - 1 ? '<span class="arrow">▶</span>' : ""}`
+      `<span class="step">${fmt(s)}</span>${idx < m.sequence.length - 1 ? '<span class="arrow">▶</span>' : ""}`
     ).join("");
-
     card.innerHTML = `
       <div class="combo-header">
         <span class="combo-num">#${i + 1}</span>
@@ -82,83 +145,30 @@ function renderMoves(char) {
   });
 }
 
-// Formata inputs para tags coloridas
-function formatInput(raw) {
+// ── Formata inputs com tags coloridas ─────────────────────────
+function fmt(raw) {
   return raw
-    .replace(/\b(LP)\b/g,   '<span class="btn btn-lp">LP</span>')
-    .replace(/\b(MP)\b/g,   '<span class="btn btn-mp">MP</span>')
-    .replace(/\b(HP)\b/g,   '<span class="btn btn-hp">HP</span>')
-    .replace(/\b(LK)\b/g,   '<span class="btn btn-lk">LK</span>')
-    .replace(/\b(MK)\b/g,   '<span class="btn btn-mk">MK</span>')
-    .replace(/\b(HK)\b/g,   '<span class="btn btn-hk">HK</span>')
-    .replace(/\b(PP)\b/g,   '<span class="btn btn-sp">PP</span>')
-    .replace(/\b(KK)\b/g,   '<span class="btn btn-sp">KK</span>')
-    .replace(/\b(SP)\b/g,   '<span class="btn btn-sp">SP</span>')
-    .replace(/\b(XX)\b/g,   '<span class="btn btn-xx">XX</span>')
-    .replace(/\b(OTG)\b/g,  '<span class="tag-otg">OTG</span>')
-    .replace(/\b(DHC)\b/g,  '<span class="tag-dhc">DHC</span>')
-    .replace(/(j\.)/g,      '<span class="tag-jump">j.</span>');
+    .replace(/\b(LP)\b/g,  '<span class="btn btn-lp">LP</span>')
+    .replace(/\b(MP)\b/g,  '<span class="btn btn-mp">MP</span>')
+    .replace(/\b(HP)\b/g,  '<span class="btn btn-hp">HP</span>')
+    .replace(/\b(LK)\b/g,  '<span class="btn btn-lk">LK</span>')
+    .replace(/\b(MK)\b/g,  '<span class="btn btn-mk">MK</span>')
+    .replace(/\b(HK)\b/g,  '<span class="btn btn-hk">HK</span>')
+    .replace(/\b(PP)\b/g,  '<span class="btn btn-sp">PP</span>')
+    .replace(/\b(KK)\b/g,  '<span class="btn btn-sp">KK</span>')
+    .replace(/\b(OTG)\b/g, '<span class="tag-otg">OTG</span>')
+    .replace(/(j\.)/g,     '<span class="tag-jump">j.</span>');
 }
 
-// Troca de personagem
-function onCharChange() {
-  const id = select.value;
-  if (!id) {
-    panel.classList.add("hidden");
-    return;
-  }
-
-  const char = CHARACTERS.find(c => c.id === id);
-  if (!char) return;
-
-  const fallback = document.getElementById("char-img-fallback");
-  fallback.textContent = char.name.charAt(0).toUpperCase();
-  fallback.style.display = "none";
-  charImg.style.display = "block";
-  charImg.onerror = () => {
-    charImg.style.display = "none";
-    fallback.style.display = "flex";
-  };
-  charImg.src = char.image;
-  charImg.alt = char.name;
-  charName.textContent   = char.name;
-  charOrigin.textContent = char.origin;
-  charOrigin.className   = `origin-tag origin-${char.origin.toLowerCase()}`;
-  charDesc.textContent   = char.description;
-  charBadge.textContent  = char.origin;
-  charBadge.className    = `char-badge badge-${char.origin.toLowerCase()}`;
-
-  // Aplica cor de destaque
-  panel.style.setProperty("--char-color", char.color);
-
-  // Reset aba
-  activeTab = "normal";
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  document.querySelector('[data-tab="normal"]').classList.add("active");
-
-  renderMoves(char);
-  panel.classList.remove("hidden");
-
-  // Anima entrada
-  panel.classList.remove("slide-in");
-  void panel.offsetWidth;
-  panel.classList.add("slide-in");
-}
-
-// Troca de aba
+// ── Troca de aba ───────────────────────────────────────────────
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    const id = select.value;
-    if (!id) return;
+    if (!activeId) return;
     activeTab = btn.dataset.tab;
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    const char = CHARACTERS.find(c => c.id === id);
-    renderMoves(char);
+    renderMoves(CHARACTERS.find(c => c.id === activeId));
   });
 });
 
-select.addEventListener("change", onCharChange);
-
-// Inicializa
-buildSelect();
+buildGrid();

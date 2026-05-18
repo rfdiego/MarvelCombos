@@ -4,9 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Marvel vs Capcom: Clash of Super Heroes – Combos & Moves</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+
   <header>
     <div class="header-inner">
       <div class="banner-logo">
@@ -19,58 +23,65 @@
   </header>
 
   <main>
-    <!-- Seletor de personagem -->
-    <section class="selector-section">
-      <label for="char-select">Selecione o Personagem</label>
-      <div class="select-wrapper">
-        <select id="char-select">
-          <option value="">— escolha um personagem —</option>
-        </select>
+
+    <section class="roster-section">
+      <div class="roster-side">
+        <div class="side-label marvel-label">
+          <span class="side-line"></span>MARVEL<span class="side-line"></span>
+        </div>
+        <div class="roster-grid" id="grid-marvel"></div>
+      </div>
+      <div class="roster-side">
+        <div class="side-label capcom-label">
+          <span class="side-line"></span>CAPCOM<span class="side-line"></span>
+        </div>
+        <div class="roster-grid" id="grid-capcom"></div>
       </div>
     </section>
 
-    <!-- Painel do personagem -->
     <section class="char-panel hidden" id="char-panel">
-      <div class="char-info">
-        <div class="char-portrait-wrap">
+
+      <div class="char-header">
+        <div class="char-portrait" id="char-portrait">
+          <div class="portrait-bg"      id="portrait-bg"></div>
+          <div class="portrait-initial" id="portrait-initial"></div>
           <img id="char-img" src="" alt="" referrerpolicy="no-referrer" />
-          <div id="char-img-fallback" class="char-portrait-fallback"></div>
           <div class="char-badge" id="char-badge"></div>
         </div>
         <div class="char-meta">
-          <h2 id="char-name"></h2>
-          <p id="char-origin" class="origin-tag"></p>
-          <p id="char-desc" class="char-desc"></p>
+          <span id="char-origin" class="origin-tag"></span>
+          <h2   id="char-name"></h2>
+          <p    id="char-desc" class="char-desc"></p>
         </div>
       </div>
 
-      <!-- Abas de golpes -->
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="normal">Golpes Normais</button>
-        <button class="tab-btn" data-tab="combo">Combos</button>
-        <button class="tab-btn" data-tab="air">Air Combos</button>
+      <div class="tabs-wrap">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="normal">Golpes Normais</button>
+          <button class="tab-btn"        data-tab="combo">Combos</button>
+          <button class="tab-btn"        data-tab="air">Air Combos</button>
+        </div>
       </div>
 
-      <div class="moves-panel" id="moves-panel">
-        <!-- preenchido via JS -->
-      </div>
+      <div class="moves-panel" id="moves-panel"></div>
+
     </section>
+
   </main>
 
-  <!-- Legenda de botões -->
   <aside class="legend">
-    <h3>Legenda de Botões</h3>
-    <div class="legend-grid">
-      <span class="btn-lp">LP</span><span>Soco Fraco</span>
-      <span class="btn-mp">MP</span><span>Soco Médio</span>
-      <span class="btn-hp">HP</span><span>Soco Forte</span>
-      <span class="btn-lk">LK</span><span>Chute Fraco</span>
-      <span class="btn-mk">MK</span><span>Chute Médio</span>
-      <span class="btn-hk">HK</span><span>Chute Forte</span>
-      <span class="btn-sp">SP</span><span>Special</span>
-      <span class="btn-xx">XX</span><span>Cancel / Super</span>
-      <span class="dir">↓↘→</span><span>Direcionais</span>
-      <span class="dir">j.</span><span>No ar (jump)</span>
+    <div class="legend-inner">
+      <span class="legend-title">Legenda</span>
+      <div class="legend-grid">
+        <span class="btn btn-lp">LP</span><span>Soco Fraco</span>
+        <span class="btn btn-mp">MP</span><span>Soco Médio</span>
+        <span class="btn btn-hp">HP</span><span>Soco Forte</span>
+        <span class="btn btn-lk">LK</span><span>Chute Fraco</span>
+        <span class="btn btn-mk">MK</span><span>Chute Médio</span>
+        <span class="btn btn-hk">HK</span><span>Chute Forte</span>
+        <span class="dir">↓↘→</span><span>Direcionais</span>
+        <span class="dir">j.</span><span>No ar (jump)</span>
+      </div>
     </div>
   </aside>
 
