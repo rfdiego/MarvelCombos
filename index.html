@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marvel vs Capcom – Combos & Moves</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Marvel <span class="vs">VS</span> Capcom</h1>
+      <p class="subtitle">Guia de Golpes &amp; Combos</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Seletor de personagem -->
+    <section class="selector-section">
+      <label for="char-select">Selecione o Personagem</label>
+      <div class="select-wrapper">
+        <select id="char-select">
+          <option value="">— escolha um personagem —</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Painel do personagem -->
+    <section class="char-panel hidden" id="char-panel">
+      <div class="char-info">
+        <div class="char-portrait-wrap">
+          <img id="char-img" src="" alt="" />
+          <div class="char-badge" id="char-badge"></div>
+        </div>
+        <div class="char-meta">
+          <h2 id="char-name"></h2>
+          <p id="char-origin" class="origin-tag"></p>
+          <p id="char-desc" class="char-desc"></p>
+        </div>
+      </div>
+
+      <!-- Abas de golpes -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="normal">Golpes Normais</button>
+        <button class="tab-btn" data-tab="combo">Combos</button>
+        <button class="tab-btn" data-tab="air">Air Combos</button>
+      </div>
+
+      <div class="moves-panel" id="moves-panel">
+        <!-- preenchido via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Legenda de botões -->
+  <aside class="legend">
+    <h3>Legenda de Botões</h3>
+    <div class="legend-grid">
+      <span class="btn-lp">LP</span><span>Soco Fraco</span>
+      <span class="btn-mp">MP</span><span>Soco Médio</span>
+      <span class="btn-hp">HP</span><span>Soco Forte</span>
+      <span class="btn-lk">LK</span><span>Chute Fraco</span>
+      <span class="btn-mk">MK</span><span>Chute Médio</span>
+      <span class="btn-hk">HK</span><span>Chute Forte</span>
+      <span class="btn-sp">SP</span><span>Special</span>
+      <span class="btn-xx">XX</span><span>Cancel / Super</span>
+      <span class="dir">↓↘→</span><span>Direcionais</span>
+      <span class="dir">j.</span><span>No ar (jump)</span>
+    </div>
+  </aside>
+
+  <footer>
+    <p>Marvel vs Capcom — Guia não-oficial de referência</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
