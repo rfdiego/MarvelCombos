@@ -36,11 +36,18 @@ function buildGrid() {
     ini.className = "card-initial";
     ini.textContent = c.name.charAt(0);
 
+    const img = document.createElement("img");
+    img.className = "card-img";
+    img.src = c.image;
+    img.alt = c.name;
+    img.draggable = false;
+    img.onerror = () => { img.style.display = "none"; };
+
     const lbl = document.createElement("span");
     lbl.className = "card-name";
     lbl.textContent = SHORT_NAMES[c.name] || c.name;
 
-    card.append(ini, lbl);
+    card.append(ini, img, lbl);
     card.addEventListener("click", () => selectChar(c.id));
     (c.origin === "Marvel" ? mGrid : cGrid).appendChild(card);
   });
